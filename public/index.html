@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>水面涟漪模拟器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <canvas id="waterCanvas"></canvas>
+    
+    <div class="control-panel">
+      <h2>水面涟漪模拟器</h2>
+      
+      <div class="control-group">
+        <h3>波纹参数</h3>
+        
+        <div class="control-item">
+          <label>衰减速度: <span id="decayValue">0.995</span></label>
+          <input type="range" id="decay" min="0.98" max="0.999" step="0.001" value="0.995">
+        </div>
+        
+        <div class="control-item">
+          <label>波纹强度: <span id="intensityValue">150</span></label>
+          <input type="range" id="intensity" min="50" max="300" step="10" value="150">
+        </div>
+        
+        <div class="control-item">
+          <label>波纹半径: <span id="radiusValue">5</span></label>
+          <input type="range" id="radius" min="2" max="15" step="1" value="5">
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <h3>反射倒影</h3>
+        
+        <div class="control-item toggle">
+          <label>
+            <input type="checkbox" id="reflectionMode" checked>
+            <span>启用倒影效果</span>
+          </label>
+        </div>
+        
+        <div class="control-item">
+          <label>倒影强度: <span id="reflectionIntensityValue">0.6</span></label>
+          <input type="range" id="reflectionIntensity" min="0" max="1" step="0.05" value="0.6">
+        </div>
+        
+        <div class="control-item">
+          <label>扭曲强度: <span id="distortionIntensityValue">1.0</span></label>
+          <input type="range" id="distortionIntensity" min="0" max="3" step="0.1" value="1.0">
+        </div>
+        
+        <div class="control-item">
+          <label>场景主题:</label>
+          <select id="sceneTheme">
+            <option value="moonlight">月光湖面</option>
+            <option value="sunset">黄昏日落</option>
+            <option value="forest">森林清晨</option>
+            <option value="ocean">深海星空</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <h3>雨滴模式</h3>
+        
+        <div class="control-item toggle">
+          <label>
+            <input type="checkbox" id="rainMode">
+            <span>启用自动落雨</span>
+          </label>
+        </div>
+        
+        <div class="control-item">
+          <label>雨滴频率: <span id="rainFreqValue">500</span>ms</label>
+          <input type="range" id="rainFreq" min="100" max="2000" step="50" value="500" disabled>
+        </div>
+        
+        <div class="control-item">
+          <label>雨滴大小变化: <span id="rainSizeVarValue">0.5</span></label>
+          <input type="range" id="rainSizeVar" min="0" max="1" step="0.1" value="0.5" disabled>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <h3>音效</h3>
+        
+        <div class="control-item toggle">
+          <label>
+            <input type="checkbox" id="soundMode">
+            <span>启用水滴音效</span>
+          </label>
+        </div>
+        
+        <div class="control-item">
+          <label>音量: <span id="soundVolumeValue">0.3</span></label>
+          <input type="range" id="soundVolume" min="0" max="1" step="0.05" value="0.3">
+        </div>
+        
+        <div class="control-item">
+          <label>音调变化: <span id="soundVariationValue">0.5</span></label>
+          <input type="range" id="soundVariation" min="0" max="1" step="0.05" value="0.5">
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <h3>录制导出</h3>
+        
+        <button id="recordBtn">开始录制</button>
+        
+        <div class="control-item">
+          <label>录制时长: <span id="recordDurationValue">5</span>秒</label>
+          <input type="range" id="recordDuration" min="3" max="30" step="1" value="5">
+        </div>
+        
+        <div class="control-item">
+          <label>导出格式:</label>
+          <select id="exportFormat">
+            <option value="video">WebM 视频</option>
+            <option value="gif">GIF 动图</option>
+          </select>
+        </div>
+        
+        <div id="recordingStatus" class="recording-status hidden">
+          <div class="recording-indicator"></div>
+          <span id="recordingTime">0:00</span>
+        </div>
+        
+        <div id="downloadLink" class="download-link hidden">
+          <button id="downloadBtn">下载录制文件</button>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <h3>预设管理</h3>
+        
+        <div class="control-item">
+          <input type="text" id="presetName" placeholder="输入预设名称">
+          <button id="savePresetBtn">保存当前参数</button>
+        </div>
+        
+        <div class="presets-list">
+          <label>已保存的预设:</label>
+          <select id="presetsSelect" size="4">
+            <option>加载中...</option>
+          </select>
+          <div class="preset-actions">
+            <button id="loadPresetBtn">加载</button>
+            <button id="deletePresetBtn">删除</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="control-group">
+        <button id="clearBtn">清空波纹</button>
+      </div>
+      
+      <div class="instructions">
+        <p>提示: 点击或触摸水面产生波纹</p>
+      </div>
+    </div>
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
